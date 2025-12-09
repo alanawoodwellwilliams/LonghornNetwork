@@ -1,7 +1,14 @@
+import java.util.concurrent.Semaphore;
+
 /**
  * A runable task that simulates sending a chat message between two users. 
  */
 public class ChatThread implements Runnable {
+    private UniversityStudent sender;
+    private UniversityStudent receiver;
+    private String message;
+
+    private static final Semaphore semaphore = new Semaphore(1);
     
     /**
      * Constructs a new chat task between the given sender and reciever. 
@@ -11,7 +18,9 @@ public class ChatThread implements Runnable {
      * @param message   the message to send 
      */
     public ChatThread(UniversityStudent sender, UniversityStudent receiver, String message) {
-        // Constructor
+        this.sender = sender;
+        this.receiver = receiver;
+        this.message = message;
     }
 
     /**
@@ -19,6 +28,17 @@ public class ChatThread implements Runnable {
      */
     @Override
     public void run() {
-        // Method signature only
+        try {
+            semaphore.acquire();
+
+            sender.addChatMessage(receiver, message);
+
+            System.out.println("Chat (Thread-Safe): " + sender.name + " to " + receiver.name + ": " + message); 
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Chat interrupted: " + e.getMessage());
+        } finally {
+            semaphore.release();
+        }
     }
 }
